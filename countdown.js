@@ -46,6 +46,9 @@
         try { calendar = localStorage.getItem('newYearCalendar'); } catch {}
     }
     if (calendar !== 'gregorian') calendar = 'tetra';
+    // Separate event names, so Analytics counts each calendar without custom dimensions.
+    const trackCalendar = () => window.gtag?.('event', 'calendar_' + calendar);
+    trackCalendar();
 
     function selectCalendar(value) {
         calendar = value;
@@ -61,6 +64,7 @@
             if (event?.detail) button.blur();
             if (button.value === calendar) return;
             selectCalendar(button.value);
+            trackCalendar();
             try { localStorage.setItem('newYearCalendar', calendar); } catch {}
             const url = new URL(location.href);
             url.searchParams.set('calendar', calendar);
