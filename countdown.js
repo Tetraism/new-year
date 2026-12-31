@@ -139,6 +139,7 @@
         const party = next === 'party';
         mode = next;
         document.body.dataset.stage = mode;
+        if (final) track('final_countdown', { year, calendar });
         byId('welcome').hidden = final;
         byId('timer').hidden = party;
         byId('greeting').hidden = !party;
@@ -161,7 +162,10 @@
             celebratingSince = now;
             byId('announcement').textContent = document.title;
             // Returning within a minute still plays the show. Later, only the greeting appears.
-            if (now - instant < perMinute * dayMs / perDay) celebrate();
+            if (now - instant < perMinute * dayMs / perDay) {
+                track('midnight_tetraism', { year, calendar }); // Analytics: who was here as the year turned.
+                celebrate();
+            }
         } else {
             byId('announcement').textContent = '';
             fx.clear();
