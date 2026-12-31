@@ -184,6 +184,7 @@
         const { year, instant } = targetFor(date);
         const remaining = instant - now;
         // An interval has no clock offset. Round up until the target is reached.
+        fx.remaining = remaining; // Unlocks more firework kinds as midnight nears.
         const seconds = Math.ceil(remaining * perDay / dayMs);
         const next = seconds <= 0 ? 'party' : seconds <= 10 ? 'final' : 'counting';
         if (next !== mode || byId('year').textContent !== String(year)) setStage(next, year, now, instant);
