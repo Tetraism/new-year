@@ -6,7 +6,7 @@ Open [index.html](index.html) in a browser. All assets are included, so the coun
 
 Choose **Tetraist** (default) or **Gregorian** at the top. The browser remembers your choice. Shared links include the selected target in `?calendar=tetra` or `?calendar=gregorian`.
 
-Both countdowns use 12 hours per day, 144 minutes per hour and 144 seconds per minute. The last ten Tetraist seconds fill the screen. The greeting lasts until the next local day at the same clock time. Opening the page during the first Tetraist minute plays the show.
+Both countdowns use 12 hours per day, 144 minutes per hour and 144 seconds per minute. The last ten Tetraist seconds fill the screen. The greeting lasts for a month. Opening the page during the first Tetraist minute plays the show.
 
 The offline calendar constants follow [logic.json](https://github.com/Tetraism/calendar/blob/main/logic.json) and [logic.js](https://github.com/Tetraism/calendar/blob/main/logic.js) v2.2.0. Year 0 began on January 13, 2026. Tetraist New Year uses 1 A Manesis at 00:000:000 (06:15:30 local, rounded as in tetraUnitsToGreg). Gregorian New Year uses January 1 at local midnight (08:125:058 Tetraist). The 64,886-unit clock offset applies only to clock readings.
 
@@ -23,13 +23,22 @@ The offline calendar constants follow [logic.json](https://github.com/Tetraism/c
 | Press and hold a fountain on the lake | Run that fountain until you release it. |
 | Hold `←` or `→` | Run the left or right fountain. Hold both keys to run both fountains. |
 | `Space` | Launch one firework. |
-| Double tap | A grand double burst. |
-| Swipe up quickly | Launch a rocket. |
-| Draw a circle | A ring of that size. |
-| Two fingers | Two fireworks at once. |
-| Shake the phone | A volley. |
+| Double tap | Comets that split into crosses. |
+| Flick sideways | Dandelion seeds on the wind. |
+| Zigzag | A swarm of fireflies. |
+| Swipe down | A meteor. |
+| Drag slowly sideways | A golden waterfall. |
+| Swipe up | A palm tree. |
+| Triple tap | Snowfall. |
+| Draw a circle | Shockwaves. |
+| Draw a V | A constellation. |
+| Two fingers, or Shift and click | A spinning wheel. |
+| Click the scroll wheel | A vortex |
+| Shake the phone, or move the mouse wildly | A volley. |
 | Hold for three seconds | A heart finale. |
-| `1` to `9`, `0` | Pick a firework kind, once unlocked. |
+| Up and down arrows, or tap the lake or the top of the sky | Both fountains soar, or stars fall. |
+| `1` to `9`, `0` | Pick a firework. |
+| The question mark button | A hands-on tutorial, made for a phone or for a computer. |
 | `M` or the speaker button | Turn sound on or off. |
 | The share button | Open the device's share menu, or copy the link where there is none. |
 | `F` | Enter or exit full screen in supported browsers. |
