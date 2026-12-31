@@ -168,6 +168,7 @@
             // Returning within a minute still plays the show. Later, only the greeting appears.
             if (now - instant < perMinute * dayMs / perDay) {
                 track('midnight_tetraism', { year, calendar }); // Analytics: who was here as the year turned.
+                window.celebrationStats?.();
                 celebrate();
             }
         } else {
@@ -321,7 +322,7 @@
     const shareButton = byId('share');
 
     async function share() {
-        const link = document.querySelector('link[rel="canonical"]').href + '?calendar=' + calendar;
+        const link = document.querySelector('link[rel="canonical"]').href + '?calendar=' + calendar + '&ref=share';
         if (navigator.share) {
             try {
                 await navigator.share({ title: document.title, text: 'Count down in Tetraist time with fireworks', url: link });
