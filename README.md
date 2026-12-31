@@ -4,9 +4,11 @@ Live at [newyear.giamat13.com](https://newyear.giamat13.com).
 
 Open [index.html](index.html) in a browser. All assets are included, so the countdown works offline.
 
-The countdown follows your device's local time. In the last ten seconds of December 31, each number fills the screen. Keep the page open for the midnight show. From an hour before midnight, the screen stays on in supported browsers. Fireworks and fountains light up the snow and the lake, confetti falls, and sparks spell out the new year in gold. An aurora spreads across the sky and paper lanterns rise from the water. Until then the scene stays calm, with gentle snow, chimney smoke, and a small boat.
+Choose **Tetraist** (default) or **Gregorian** at the top. The browser remembers your choice. Shared links include the selected target in `?calendar=tetra` or `?calendar=gregorian`.
 
-The greeting stays on screen throughout January 1. Opening the page within the first minute still plays the show. Later that day, only the greeting appears. On January 2, the countdown starts again for the next year.
+Both countdowns use 12 hours per day, 144 minutes per hour and 144 seconds per minute. The last ten Tetraist seconds fill the screen. The greeting lasts until the next local day at the same clock time. Opening the page during the first Tetraist minute plays the show.
+
+The offline calendar constants follow [logic.json](https://github.com/Tetraism/calendar/blob/main/logic.json) and [logic.js](https://github.com/Tetraism/calendar/blob/main/logic.js) v2.2.0. Year 0 began on January 13, 2026. Tetraist New Year uses 1 A Manesis at 00:000:000 (06:15:30 local, rounded as in tetraUnitsToGreg). Gregorian New Year uses January 1 at local midnight (08:125:058 Tetraist). The 64,886-unit clock offset applies only to clock readings.
 
 ## Controls
 

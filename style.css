@@ -403,7 +403,6 @@ footer {
 
 @media (max-width: 360px) {
     .heading { font-size: 17px; }
-    time bdi { display: none; }
 }
 
 @media (max-height: 740px) and (orientation: portrait) {
@@ -414,7 +413,6 @@ footer {
 @media (max-height: 550px) and (orientation: landscape) {
     :root { --clock-width: min(58vw, 78svh); }
     time { gap: 6px; font-size: 13px; }
-    time bdi { display: none; }
     main { padding: 0 0 4svh; }
     .heading { font-size: 18px; }
     .year { font-size: calc(var(--clock-width) * .32); margin: 0; }
@@ -427,4 +425,37 @@ footer {
     *, *::before, *::after { animation: none !important; transition: none !important; }
     #stars { display: none; }
     .tilted .unit:hover, .tilted .year { transform: none; }
+}
+
+#calendar {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    z-index: 2;
+    display: flex;
+    padding: 3px;
+    border: 1px solid #ffffff40;
+    border-radius: 24px;
+    background: #020b28cc;
+}
+#calendar button {
+    border: none;
+    border-radius: 20px;
+    background: transparent;
+    color: white;
+    font: 600 clamp(12px, 3.4vw, 15px) Montserrat, sans-serif;
+    padding: 0 clamp(9px, 3vw, 18px);
+    min-height: 36px;
+    cursor: pointer;
+}
+#calendar button[aria-pressed="true"] { background: var(--gold); color: #071631; }
+#calendar button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+#scale { color: var(--gold); font-size: clamp(13px, 1.1vw, 17px); }
+@media (max-height: 550px) and (orientation: landscape) {
+    #calendar { top: 6px; left: 6px; }
+    #calendar button { padding: 0 8px; font-size: 12px; }
+}
+@media (max-width: 360px) {
+    #calendar button { padding-inline: 7px; }
+    time { font-size: 12px; }
 }

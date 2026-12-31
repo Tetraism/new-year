@@ -30,18 +30,72 @@
         else screenLock?.then(lock => lock?.release());
     }
 
-    function showTime(seconds) {
-        const values = [
-            Math.floor(seconds / 86400),
-            Math.floor(seconds / 3600) % 24,
-            Math.floor(seconds / 60) % 60,
-            seconds % 60,
-        ];
-        units.forEach((element, index) => {
-            const text = String(values[index]).padStart(2, '0');
-            if (element.textContent !== text) element.textContent = text;
+    // Offline snapshot of Tetraism/calendar logic.json and logic.js (v2.2.0).
+    // Year 0 starts on Jan 13, 2026. Leap years follow the corresponding
+    // Gregorian year, so each subsequent year also starts on Jan 13.
+    const epochYear = 2026;
+    const perMinute = 144;
+    const perHour = 144 * perMinute;
+    const perDay = 12 * perHour;
+    const offset = 64886;
+    const dayMs = 86400000;
+    const startSeconds = Math.round(offset * 86400 / perDay);
+    const buttons = byId('calendar').querySelectorAll('button');
+    let calendar = new URLSearchParams(location.search).get('calendar');
+    if (!calendar) {
+        try { calendar = localStorage.getItem('newYearCalendar'); } catch {}
+    }
+    if (calendar !== 'gregorian') calendar = 'tetra';
+
+    function selectCalendar(value) {
+        calendar = value;
+        for (const button of buttons) {
+            button.setAttribute('aria-pressed', button.value === calendar);
+        }
+        mode = undefined;
+        update();
+    }
+
+    for (const button of buttons) {
+        button.addEventListener('click', event => {
+            if (event?.detail) button.blur();
+            if (button.value === calendar) return;
+            selectCalendar(button.value);
+            try { localStorage.setItem('newYearCalendar', calendar); } catch {}
+            const url = new URL(location.href);
+            url.searchParams.set('calendar', calendar);
+            try { history.replaceState(null, '', url); } catch {}
         });
-        units[0].classList.toggle('long', values[0] >= 100);
+    }
+
+    function targetFor(date) {
+        const tetra = calendar === 'tetra';
+        const day = tetra ? 13 : 1;
+        const start = tetra ? startSeconds : 0;
+        let year = date.getFullYear();
+        // Keep the greeting for one local calendar day starting at clock zero.
+        if (date >= new Date(year, 0, day + 1, 0, 0, start)) year++;
+        return {
+            year: tetra ? year - epochYear : year,
+            instant: new Date(year, 0, day, 0, 0, start),
+        };
+    }
+
+    function splitTime(seconds) {
+        return [
+            Math.floor(seconds / perDay),
+            Math.floor(seconds / perHour) % 12,
+            Math.floor(seconds / perMinute) % 144,
+            seconds % perMinute,
+        ].map((value, index) => String(value).padStart(index < 2 ? 2 : 3, '0'));
+    }
+
+    function showTime(seconds) {
+        splitTime(seconds).forEach((text, index) => {
+            const element = units[index];
+            if (element.textContent !== text) element.textContent = text;
+            element.classList.toggle('long', text.length > 2);
+        });
     }
 
     function showDigit(seconds) {
@@ -53,7 +107,7 @@
                 { transform: 'scale(.76)', opacity: .6 },
                 { transform: 'scale(1.08)', offset: .5 },
                 { transform: 'scale(1)', opacity: 1 },
-            ], { duration: 500, easing: 'ease-out' });
+            ], { duration: 280, easing: 'ease-out' });
             fx.burst(innerWidth * (seconds % 2 ? .78 : .22), innerHeight * .36);
         }
         playSound();
@@ -79,7 +133,7 @@
         ];
     }
 
-    function setStage(next, year, now) {
+    function setStage(next, year, now, instant) {
         clearTimeout(fountainTimer);
         const final = next === 'final';
         const party = next === 'party';
@@ -92,17 +146,22 @@
         byId('digit').textContent = '';
         byId('headline').textContent = party ? greetings[0] : 'Counting down to';
         byId('year').textContent = byId('year').parentNode.dataset.year = year;
-        byId('target').dateTime = year + '-01-01T00:00';
-        byId('date').textContent = 'January 1, ' + year;
-        document.title = party ? 'Happy New Year! ' + year : 'Countdown to ' + year;
+        const tetra = calendar === 'tetra';
+        const label = tetra ? 'Tetraist' : 'Gregorian';
+        byId('target').dateTime = instant.toISOString();
+        byId('target').title = instant.toLocaleString();
+        byId('date').textContent = tetra ? '1 A Manesis, ' + year : 'January 1, ' + year;
+        byId('clock').textContent = splitTime(tetra ? 0 : perDay - offset).slice(1).join(':') + ' Tetraist';
+        byId('scale').hidden = party;
+        document.title = (party ? 'Happy ' : 'Countdown to ') + label + ' New Year ' + year;
 
         byId('target').hidden = final;
         reveal.forEach(animation => animation.cancel());
         if (party) {
             celebratingSince = now;
-            byId('announcement').textContent = 'Happy New Year! ' + year;
+            byId('announcement').textContent = document.title;
             // Returning within a minute still plays the show. Later, only the greeting appears.
-            if (now - new Date(year, 0, 1).getTime() < 60000) celebrate();
+            if (now - instant < perMinute * dayMs / perDay) celebrate();
         } else {
             byId('announcement').textContent = '';
             fx.clear();
@@ -113,17 +172,14 @@
         clearTimeout(wakeup);
         const date = new Date();
         const now = date.getTime();
-        // Keep the celebration on screen throughout January 1, including reloads.
-        const newYearsDay = date.getMonth() === 0 && date.getDate() === 1;
-        const year = date.getFullYear() + (newYearsDay ? 0 : 1);
-        const midnight = new Date(year, 0, 1).getTime();
-        const remaining = midnight - now;
-        const seconds = Math.ceil(remaining / 1000);
+        const { year, instant } = targetFor(date);
+        const remaining = instant - now;
+        // An interval has no clock offset. Round up until the target is reached.
+        const seconds = Math.ceil(remaining * perDay / dayMs);
         const next = seconds <= 0 ? 'party' : seconds <= 10 ? 'final' : 'counting';
-        if (next !== mode || byId('year').textContent !== String(year)) setStage(next, year, now);
+        if (next !== mode || byId('year').textContent !== String(year)) setStage(next, year, now, instant);
 
-        // Keep the screen on from an hour before midnight until an hour after.
-        keepAwake(!document.hidden && Math.abs(remaining) <= 3600000);
+        keepAwake(!document.hidden && Math.abs(remaining) <= dayMs / 12);
 
         if (mode === 'counting') showTime(seconds);
         else if (mode === 'final') showDigit(seconds);
@@ -138,7 +194,8 @@
             }
         }
         // Re-read the wall clock on every boundary, even if the tab slept.
-        wakeup = setTimeout(update, 1000 - date.getMilliseconds());
+        const boundary = instant.getTime() - Math.floor((seconds - 1) * dayMs / perDay);
+        wakeup = setTimeout(update, Math.max(1, boundary - Date.now()));
     }
 
     const sky = byId('stars');
@@ -254,11 +311,12 @@
 
     // The share sheet where the browser has one, otherwise copy the link.
     const shareButton = byId('share');
-    const link = document.querySelector('link[rel="canonical"]').href;
+
     async function share() {
+        const link = document.querySelector('link[rel="canonical"]').href + '?calendar=' + calendar;
         if (navigator.share) {
             try {
-                await navigator.share({ title: document.title, text: 'Count down to midnight with fireworks', url: link });
+                await navigator.share({ title: document.title, text: 'Count down in Tetraist time with fireworks', url: link });
                 track('share', { method: 'sheet' });
                 return;
             } catch (error) {
@@ -386,5 +444,5 @@
         } else update();
     });
     window.addEventListener('pageshow', update);
-    update();
+    selectCalendar(calendar);
 })();
