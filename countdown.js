@@ -322,7 +322,7 @@
     const shareButton = byId('share');
 
     async function share() {
-        const link = document.querySelector('link[rel="canonical"]').href + '?calendar=' + calendar + '&ref=share';
+        const link = location.origin + location.pathname + '?calendar=' + calendar + '&ref=share';
         if (navigator.share) {
             try {
                 await navigator.share({ title: document.title, text: 'Count down in Tetraist time with fireworks', url: link });
